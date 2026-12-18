@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le point Py</title>
+<meta name="claude:search" content="Le point Py : site d’entraînement à Python pour lycéens, de la seconde (SNT) à la terminale NSI, en passant par la première spécialité maths et ST2S. L’élève choisit son niveau ou saisit un code de séance, puis un thème, une activité (QCM, code à trous à écrire ou avec des étiquettes, lignes à remettre dans l’ordre façon problème de Parsons) et une difficulté ; les exercices sont générés au hasard avec correction et explications. Interface bleu et jaune pensée pour le téléphone.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="bandeau">
+  <div class="lim">
+    <button class="logo" id="retour-accueil" type="button" aria-label="Retour à l’accueil">
+      <span class="logo-pastille">py</span>
+      <span><strong>Le point Py</strong><small id="sous-titre">Faire le point en Python</small></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ ACCUEIL : choix du niveau ============ -->
+<main id="accueil" class="vue">
+  <section class="lim intro">
+    <h1>Je fais le point</h1>
+    <p>Choisis ton niveau. Les exercices changent à chaque série.</p>
+  </section>
+
+  <section class="lim">
+    <div class="grille-niveaux" id="g-niveaux"></div>
+    <div class="sous-choix" id="sous-choix" hidden></div>
+
+    <div class="bloc-seance" id="bloc-seance" hidden>
+      <label for="code-seance">Code de séance donné par ton professeur</label>
+      <form class="ligne-code" id="form-seance">
+        <input id="code-seance" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ex. SNT1">
+        <button type="submit" class="secondaire">OK</button>
+      </form>
+      <div id="info-seance" hidden></div>
+    </div>
+  </section>
+
+  <section class="lim historique" id="historique" hidden>
+    <h2>Mes dernières séries</h2>
+    <ul id="liste-historique"></ul>
+    <p class="note">Ces résultats restent sur cet appareil uniquement.</p>
+  </section>
+</main>
+
+<!-- ============ RÉGLAGES d’une classe ============ -->
+<main id="reglages" class="vue" hidden>
+  <section class="lim intro">
+    <button class="retour-lien" id="changer-niveau" type="button">← Changer de niveau</button>
+    <h1 id="titre-classe">Première NSI</h1>
+  </section>
+  <section class="lim reglages">
+    <fieldset>
+      <legend>Thème</legend>
+      <div class="grille-themes" id="g-theme"></div>
+      <p class="note" id="note-classe" hidden></p>
+    </fieldset>
+
+    <fieldset id="bloc-mode" hidden>
+      <legend>Comment veux-tu travailler ?</legend>
+      <div class="grille-modes" id="g-mode">
+        <button type="button" data-v="progression"><b>Pas à pas</b><span>Du plus simple au plus difficile, autour d’un même exemple. Conseillé pour découvrir une notion.</span></button>
+        <button type="button" data-v="revision"><b>Révision</b><span>Questions mélangées : tu choisis l’activité et la difficulté.</span></button>
+      </div>
+      <p class="note" id="info-progression"></p>
+    </fieldset>
+
+    <div id="bloc-revision">
+    <fieldset>
+      <legend>Activité</legend>
+      <div class="pastilles" id="g-activite">
+        <button type="button" data-v="qcm">QCM</button>
+        <button type="button" data-v="ecrire">Compléter en écrivant</button>
+        <button type="button" data-v="glisser">Compléter avec des étiquettes</button>
+        <button type="button" data-v="parsons">Remettre dans l’ordre</button>
+        <button type="button" data-v="mix">Un peu de tout</button>
+      </div>
+    </fieldset>
+
+    <div class="deux-col">
+      <fieldset>
+        <legend>Difficulté</legend>
+        <div class="pastilles" id="g-niveau">
+          <button type="button" data-v="1" aria-label="Facile">★</button>
+          <button type="button" data-v="2" aria-label="Moyen">★★</button>
+          <button type="button" data-v="3" aria-label="Difficile">★★★</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Nombre de questions</legend>
+        <div class="pastilles" id="g-nb">
+          <button type="button" data-v="5">5</button>
+          <button type="button" data-v="10">10</button>
+          <button type="button" data-v="15">15</button>
+        </div>
+      </fieldset>
+    </div>
+    </div>
+
+    <button class="principal" id="commencer" type="button">Commencer la série</button>
+  </section>
+</main>
+
+<!-- ============ EXERCICE ============ -->
+<main id="exercice" class="vue" hidden>
+  <div class="barre-exo">
+    <div class="lim">
+      <button class="discret" id="quitter" type="button">Quitter</button>
+      <div class="progression" aria-hidden="true"><div id="jauge"></div></div>
+      <span id="compteur">1 / 10</span>
+    </div>
+  </div>
+
+  <section class="lim carte-exo">
+    <div class="etiquettes-exo" id="badges"></div>
+    <p class="consigne" id="consigne"></p>
+    <p class="aide-glisser" id="aide-glisser" hidden>Touche une étiquette, puis le trou où tu veux la placer. Touche un trou rempli pour le vider.</p>
+    <p class="aide-glisser" id="aide-parsons" hidden>Touche les lignes dans l’ordre pour construire le programme. Touche une ligne du programme pour la retirer.</p>
+    <div class="cadre-code" id="cadre-code"><pre class="code" id="code"></pre></div>
+    <div id="zone-reponse"></div>
+    <div class="indice" id="indice" hidden></div>
+    <div class="retour" id="retour" hidden aria-live="polite"></div>
+    <div class="actions">
+      <button class="secondaire" id="btn-indice" type="button">Indice</button>
+      <button class="principal" id="valider" type="button">Valider</button>
+      <button class="principal" id="suivant" type="button" hidden>Question suivante</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ BILAN ============ -->
+<main id="bilan" class="vue" hidden>
+  <section class="score-bande">
+    <div class="lim">
+      <p class="score-libelle" id="bilan-titre">Série terminée</p>
+      <p class="score-grand"><span id="score-val">0</span><small id="score-sur">/ 10</small></p>
+      <p id="bilan-message"></p>
+      <p class="note" id="bilan-reglages"></p>
+    </div>
+  </section>
+
+  <section class="lim bilan-corps">
+    <h2>Par notion</h2>
+    <div id="barres-notions"></div>
+
+    <div id="bloc-erreurs">
+      <h2>À revoir</h2>
+      <ul class="erreurs" id="liste-erreurs"></ul>
+    </div>
+
+    <div class="actions verticales">
+      <button class="principal" id="retravailler" type="button">Retravailler mes erreurs</button>
+      <button class="principal" id="rejouer" type="button">Nouvelle série (mêmes réglages)</button>
+      <button class="secondaire" id="copier" type="button">Copier mon résultat</button>
+      <button class="secondaire" id="changer" type="button">Changer de réglages</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/outils.js"></script>
+<script src="js/niveaux.js"></script>
+<script src="js/exos-boucles.js"></script>
+<script src="js/exos-listes.js"></script>
+<script src="js/exos-algos.js"></script>
+<script src="js/exos-seconde.js"></script>
+<script src="js/exos-premiere.js"></script>
+<script src="js/exos-terminale.js"></script>
+<script src="js/exos-parsons.js"></script>
+<script src="js/exos-dico-poo.js"></script>
+<script src="js/progressions.js"></script>
+<script src="js/fils-premiere.js"></script>
+<script src="js/fils-nsi.js"></script>
+<script src="js/fils-terminale.js"></script>
+<script src="js/seances.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
